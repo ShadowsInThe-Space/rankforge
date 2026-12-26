@@ -34,4 +34,7 @@ jobs:
       - run: ./node_modules/.bin/prisma generate
       - run: npm run lint
       - run: npm run test:run
-      - run: npm run build
+      - name: Build with an ephemeral test key
+        run: |
+          set -euo pipefail
+          JWT_SECRET="$(openssl rand -hex 32)" npm run build
