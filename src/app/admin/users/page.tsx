@@ -25,22 +25,23 @@ export default function AdminUsersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
+    const controller = new AbortController();
     const params = new URLSearchParams({
       page: String(page),
       ...(search ? { search } : {}),
     });
-    fetch(`/api/admin/users?${params}`)
+    fetch(`/api/admin/users?${params}`, { signal: controller.signal })
       .then((r) => r.json())
       .then((d) => {
         setUsers(d.users || []);
         setTotal(d.total || 0);
-        setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error("Admin list request failed", error);
+      });
+    return () => controller.abort();
   }, [page, search]);
 
   async function deleteUser(id: string) {

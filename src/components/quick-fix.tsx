@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,26 +45,9 @@ interface QuickFixSuggestionsProps {
 }
 
 export function QuickFixSuggestions({ issues }: QuickFixSuggestionsProps) {
-  const [fixes, setFixes] = useState<QuickFix[]>([]);
   const [processing, setProcessing] = useState<Set<string>>(new Set());
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<"all" | "high" | "medium" | "low">("all");
-
-  // Convert issues to quick fixes
-  useEffect(() => {
-    const quickFixes: QuickFix[] = (issues ?? []).slice(0, 10).map((issue, idx) => ({
-      id: `fix-${idx}`,
-      title: issue.message.slice(0, 60) + (issue.message.length > 60 ? "..." : ""),
-      description: issue.fix,
-      category: mapCategory(issue.type),
-      severity: mapSeverity(issue.severity),
-      effort: estimateEffort(issue.fix),
-      fix: issue.fix,
-      affectedPages: 1,
-      autoFixable: isAutoFixable(issue.type),
-    }));
-    setFixes(quickFixes);
-  }, [issues]);
 
   function mapCategory(type: string): QuickFix["category"] {
     const mapping: Record<string, QuickFix["category"]> = {
@@ -107,6 +90,20 @@ export function QuickFixSuggestions({ issues }: QuickFixSuggestionsProps) {
     const autoFixableTypes = ["title", "meta", "description", "alt"];
     return autoFixableTypes.includes(type);
   }
+
+  // Convert issues to quick fixes
+  const fixes: QuickFix[] = (issues ?? []).slice(0, 10).map((issue, idx) => ({
+      id: `fix-${idx}`,
+      title: issue.message.slice(0, 60) + (issue.message.length > 60 ? "..." : ""),
+      description: issue.fix,
+      category: mapCategory(issue.type),
+      severity: mapSeverity(issue.severity),
+      effort: estimateEffort(issue.fix),
+      fix: issue.fix,
+      affectedPages: 1,
+      autoFixable: isAutoFixable(issue.type),
+    }));
+
 
   const getCategoryIcon = (category: QuickFix["category"]) => {
     const icons = {

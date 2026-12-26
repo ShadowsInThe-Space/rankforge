@@ -6,6 +6,14 @@ import Stripe from 'stripe';
 
 export const runtime = 'nodejs';
 
+function subscriptionId(invoice: Stripe.Invoice): string | undefined {
+  const value: unknown = "subscription" in invoice ? invoice.subscription : undefined;
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object" && "id" in value && typeof value.id === "string") {
+    return value.id;
+  }
+}
+
 export async function POST(req: NextRequest) {
   const body = await req.text();
   const sig = req.headers.get('stripe-signature');
@@ -48,9 +56,7 @@ export async function POST(req: NextRequest) {
 
       case 'invoice.paid': {
         const invoice = event.data.object as Stripe.Invoice;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const subId = (invoice as any).subscription as string | undefined
-          ?? (invoice as any).subscription?.id as string | undefined;
+        const subId = subscriptionId(invoice);
         if (!subId) break;
 
         const subscription = await getStripe().subscriptions.retrieve(subId);
@@ -73,9 +79,7 @@ export async function POST(req: NextRequest) {
 
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const subId = (invoice as any).subscription as string | undefined
-          ?? (invoice as any).subscription?.id as string | undefined;
+        const subId = subscriptionId(invoice);
         if (!subId) break;
 
         const subscription = await getStripe().subscriptions.retrieve(subId);

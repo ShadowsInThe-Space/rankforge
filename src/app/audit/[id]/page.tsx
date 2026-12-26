@@ -15,7 +15,7 @@ import {
   CategoryBreakdown, 
   RecommendationsList, 
   PDFExportButton, 
-  usePDFExport,
+  buildPDFExport,
   CategoryRadar,
   SeverityChart,
   PageScoreDistribution
@@ -306,7 +306,7 @@ export default function AuditResultPage() {
   ];
 
   // Prepare recommendations for PDF export
-  const { pdfData } = usePDFExport({
+  const { pdfData } = buildPDFExport({
     domain: audit.domain,
     url: audit.url,
     score: audit.score,

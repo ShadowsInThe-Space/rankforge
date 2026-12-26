@@ -333,7 +333,7 @@ export function PDFExportButton({ data, filename }: PDFExportButtonProps) {
 }
 
 // Hook for easy PDF data preparation
-export function usePDFExport(auditData: {
+export function buildPDFExport(auditData: {
   domain: string;
   url: string;
   score: number | null;
