@@ -25,23 +25,24 @@ export default function AdminAuditsPage() {
   const [page, setPage] = useState(1);
   const [domain, setDomain] = useState("");
   const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
+    const controller = new AbortController();
     const params = new URLSearchParams({
       page: String(page),
       ...(domain ? { domain } : {}),
       ...(status ? { status } : {}),
     });
-    fetch(`/api/admin/audits?${params}`)
+    fetch(`/api/admin/audits?${params}`, { signal: controller.signal })
       .then((r) => r.json())
       .then((d) => {
         setAudits(d.audits || []);
         setTotal(d.total || 0);
-        setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error("Admin list request failed", error);
+      });
+    return () => controller.abort();
   }, [page, domain, status]);
 
   async function deleteAudit(id: string) {

@@ -10,7 +10,7 @@ export {
 
 export type { Priority, Recommendation } from "./grade-components";
 
-export { PDFExportButton, usePDFExport } from "./pdf-export";
+export { PDFExportButton, buildPDFExport, buildPDFExport as usePDFExport } from "./pdf-export";
 
 export { 
   CategoryRadar,

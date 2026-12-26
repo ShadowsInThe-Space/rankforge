@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -128,7 +130,7 @@ export default function LandingPage() {
                 </a>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="/audit/new">Ersten Audit starten</a>
+                <Link href="/audit/new">Ersten Audit starten</Link>
               </Button>
             </div>
           </div>
@@ -658,7 +660,7 @@ export default function LandingPage() {
               </a>
             </Button>
             <Button size="lg" variant="outline" className="text-lg px-10 py-6 rounded-xl border-white/20" asChild>
-              <a href="/audit/new">Ersten Audit starten</a>
+              <Link href="/audit/new">Ersten Audit starten</Link>
             </Button>
           </div>
         </div>
@@ -681,7 +683,7 @@ export default function LandingPage() {
               <h4 className="font-semibold mb-4 text-white">Produkt</h4>
               <ul className="space-y-2 text-sm text-zinc-500">
                 <li><a href="#pricing" className="hover:text-white transition-colors">Preise</a></li>
-                <li><a href="/audit/new" className="hover:text-white transition-colors">Audit starten</a></li>
+                <li><Link href="/audit/new" className="hover:text-white transition-colors">Audit starten</Link></li>
                 <li><a href="/admin" className="hover:text-white transition-colors">Dashboard</a></li>
               </ul>
             </div>
