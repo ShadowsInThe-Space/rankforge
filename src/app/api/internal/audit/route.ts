@@ -12,6 +12,13 @@ import { analyzeContent } from "@/lib/analyzers/content";
 
 const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
 
+type InternalIssue = {
+  code: string;
+  message: string;
+  severity: "critical" | "warning" | "major";
+  element: string;
+};
+
 function requireInternalApiKey(request: NextRequest): NextResponse | null {
   const key = request.headers.get("x-internal-api-key");
   if (!key || key !== INTERNAL_API_KEY) {
@@ -43,7 +50,7 @@ function isValidUrl(url: string): boolean {
   }
 }
 
-// POST /api/internal/audit — Start audit (no credit check, no auth required)
+// POST /api/internal/audit — Start audit (internal API key required)
 export async function POST(request: NextRequest) {
   const authError = requireInternalApiKey(request);
   if (authError) return authError;
@@ -91,55 +98,6 @@ export async function POST(request: NextRequest) {
   );
 
   return NextResponse.json({ id: audit.id, status: "mapping", url: normalizedUrl, domain });
-}
-
-// GET /api/internal/audit/[id] — Get audit result
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const authError = requireInternalApiKey(request);
-  if (authError) return authError;
-
-  const { id } = await params;
-
-  const audit = await prisma.audit.findUnique({
-    where: { id },
-    include: {
-      pages: {
-        select: {
-          id: true,
-          url: true,
-          statusCode: true,
-          title: true,
-          description: true,
-          h1: true,
-          wordCount: true,
-          score: true,
-          contentType: true,
-          issues: true,
-        },
-        orderBy: { url: "asc" },
-      },
-    },
-  });
-
-  if (!audit) {
-    return NextResponse.json({ error: "Audit nicht gefunden" }, { status: 404 });
-  }
-
-  let progress = 0;
-  switch (audit.status) {
-    case "pending": progress = 0; break;
-    case "mapping": progress = 10; break;
-    case "crawling": progress = 10 + Math.min(40, ((audit.pagesFound || 0) / 50) * 40); break;
-    case "analyzing": progress = 80; break;
-    case "done": progress = 100; break;
-    case "error": progress = 0; break;
-    default: progress = 0;
-  }
-
-  return NextResponse.json({ ...audit, progress: Math.round(progress) });
 }
 
 // ─── Audit Pipeline ────────────────────────────────────────
@@ -247,7 +205,7 @@ async function runAuditPipeline(auditId: string, url: string, domain: string, ke
   if (savedPages.length > 0) {
     // Simple, fast scoring per page
     for (const page of savedPages) {
-      const pageIssues: import("@/types/audit").Issue[] = [];
+      const pageIssues: InternalIssue[] = [];
       let pageScore = 100;
 
       // Title checks
@@ -318,7 +276,7 @@ async function runHomepageAnalysis(auditId: string, url: string, domain: string)
   const pages = await prisma.page.findMany({ where: { auditId } });
   if (pages.length === 0) return;
   const page = pages[0];
-  const issues: import("@/types/audit").Issue[] = [];
+  const issues: InternalIssue[] = [];
 
   const titleLen = (page.title || "").length;
   if (titleLen === 0) issues.push({ code: "TITLE_MISSING", message: "Title tag fehlt", severity: "critical", element: "head > title" });

@@ -3,7 +3,8 @@ import { prisma } from "@/lib/db";
 import { firecrawl } from "@/lib/firecrawl";
 import { getAuthUser, requireAuth } from "@/lib/auth";
 import { hasCredits, consumeCredit, refundCredit } from "@/lib/credits";
-import type { HeadingStructure } from "@/types/audit";
+import type { TierPrediction } from "@/lib/analyzers/index-tier";
+import type { ContentAnalysis, HeadingStructure } from "@/types/audit";
 import { calculateScore, scoreToGrade } from "@/lib/analyzers/scoring";
 import { fetchCoreWebVitals } from "@/lib/analyzers/pagespeed";
 import { rateLimitMiddleware } from "@/lib/security/rate-limit";
@@ -535,7 +536,7 @@ async function runAuditPipeline(
     }
   }
   
-  let tierAnalysisFiltered: Array<{ url: string; prediction: unknown }> = [];
+  let tierAnalysisFiltered: Array<{ url: string; prediction: TierPrediction }> = [];
   try {
     console.log(`[Analysis] Starting index tier prediction on ${crawlStatus.data.length} pages...`);
     const tierAnalysis = await Promise.all(
@@ -578,7 +579,7 @@ async function runAuditPipeline(
         }
       })
     );
-    tierAnalysisFiltered = tierAnalysis.filter((t) => t !== null) as typeof tierAnalysisFiltered;
+    tierAnalysisFiltered = tierAnalysis.filter((t) => t !== null);
     console.log(`[Analysis] Index tier prediction complete. Analyzed ${tierAnalysisFiltered.length} pages.`);
   } catch (e) {
     console.error("[Analysis] Index tier prediction failed:", e);
@@ -1072,7 +1073,7 @@ interface AuditSnapshotData {
   advancedSeo: ReturnType<typeof import("@/lib/analyzers/advanced-seo").analyzeAdvancedSeo>;
   geo: ReturnType<typeof import("@/lib/analyzers/geo-signals").analyzeGeo>;
   dateConsistency: Array<{ url: string; report: unknown }>;
-  indexTier: Array<{ url: string; prediction: unknown }>;
+  indexTier: Array<{ url: string; prediction: TierPrediction }>;
   navboostScore: number;
   navboostAnalysis: unknown;
   linkTierScore: number;
